@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.wrap{width:min(100%, 1760px);max-width:none;margin:0 auto;padding:0 clamp(22px,4.2vw,76px)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
 
@@ -118,6 +118,10 @@ footer{margin-top:88px;padding:28px 0 44px;border-top:1px solid var(--line);colo
 .js .reveal.in{opacity:1;transform:none}
 .js .row>div:first-child::after{transform:scaleY(0);transition:transform .9s .2s var(--ease)}.js .row.in>div:first-child::after{transform:scaleY(1)}
 
+@media (min-width:1400px){
+  .hero{grid-template-columns:minmax(0,1.35fr) minmax(360px,.9fr);gap:clamp(56px,7vw,120px);padding-top:clamp(76px,7vw,112px)}
+  .portrait{width:min(100%,420px)}
+}
 @media (max-width:800px){
   .hero{grid-template-columns:1fr;padding-top:36px;gap:28px}.portrait{order:-1;width:180px;justify-self:start}
   .erp,.cols{grid-template-columns:1fr}.contact{grid-template-columns:1fr}
@@ -396,7 +400,7 @@ dialog.lb img{display:block;width:100%;height:auto;border-radius:10px;background
         <ul class="chips"><li>Nepali</li><li>English</li><li>Hindi</li></ul>
       </div>
       <div class="edu reveal" style="--d:.12s"><h2>Education</h2>
-        <div class="item"><h3>BBA, ongoing</h3><p>Siddhartha International College, Pokhara University. Currently in 3rd year.</p></div>
+        <div class="item"><h3>BBA, 4th Year (7th Semester)</h3><p>Siddhartha International College, Pokhara University. Currently pursuing the 7th semester of the BBA programme.</p></div>
         <div class="item"><h3>Grade XII, Science, 2079 BS (2022 AD)</h3><p>Kanti Secondary School, Butwal. GPA 2.87.</p></div>
         <div class="item"><h3>SEE, 2076 BS (2020 AD)</h3><p>Butwal Public School, Rupandehi. GPA 3.15.</p></div>
       </div>
@@ -408,7 +412,7 @@ dialog.lb img{display:block;width:100%;height:auto;border-radius:10px;background
     <p class="sub reveal">Available for HR Assistant, BDM and IT Officer roles. <a href="#" data-cv download="Bhumishor Subedi CV.pdf" style="color:var(--acc);font-weight:600">Download my CV</a></p>
     <div class="contact">
       <div class="cbox reveal"><span>Email</span><a href="mailto:upadyasubedi@gmail.com" id="mail">upadyasubedi@gmail.com</a><br><button class="btn" id="copy" type="button">Copy email</button></div>
-      <div class="cbox reveal" style="--d:.08s"><span>Phone</span><a href="tel:+9779865283092">+977 9865283092</a></div>
+      <div class="cbox reveal" style="--d:.08s"><span>WhatsApp</span><a href="https://wa.me/9779865283092" target="_blank" rel="noopener noreferrer" aria-label="Chat with Bhumishor Subedi on WhatsApp">+977 9865283092</a></div>
       <div class="cbox reveal" style="--d:.16s"><span>LinkedIn</span><a href="https://www.linkedin.com/in/bhumishor-subedi-442a04411" target="_blank" rel="noopener">Bhumishor Subedi</a></div>
       <div class="cbox reveal" style="--d:.2s"><span>Reference</span><a href="https://www.linkedin.com/in/sp144" target="_blank" rel="noopener">Sagar Poudel</a><p style="font:500 14px var(--body);color:var(--muted);margin-top:4px">Supervisor, Dynamic Technosoft</p></div>
       <div class="cbox reveal" style="--d:.24s"><span>Location</span><p>Butwal-18, Dubauli, Rupandehi, Lumbini Province, Nepal</p></div>

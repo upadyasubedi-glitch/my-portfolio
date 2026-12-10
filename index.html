@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bhumishor Subedi | ERP Support Executive</title>
+<title>Bhumishor Subedi | ERP Support Executive &amp; BBA Student</title>
+<meta name="keywords" content="Bhumishor Subedi, ERP support executive, client support, accounting records, billing, data management, RDLC reports, Excel, Butwal Nepal, HR assistant, IT officer">
 <meta name="description" content="Bhumishor Subedi, ERP support executive and BBA student in Butwal, Nepal.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="theme-color" content="#070C09">
-<meta property="og:type" content="profile"><meta property="og:title" content="Bhumishor Subedi | ERP Support Executive"><meta property="og:description" content="ERP support executive and BBA student in Butwal, Nepal. Academic and Accounting ERP, client support, accounting records.">
+<meta property="og:type" content="profile"><meta property="og:site_name" content="Bhumishor Subedi">
+<meta property="og:url" content="https://bhumishorsubedi.com/">
+<meta name="robots" content="index, follow"><meta property="og:description" content="ERP support executive and BBA student in Butwal, Nepal. Academic and Accounting ERP, client support, accounting records.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B7A43'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23fff'%3EBS%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Bhumishor Subedi","jobTitle":"Support Executive (ERP)","worksFor":{"@type":"Organization","name":"Dynamic Technosoft"},"alumniOf":"Siddhartha International College, Pokhara University","address":{"@type":"PostalAddress","addressLocality":"Butwal","addressRegion":"Lumbini Province","addressCountry":"NP"},"sameAs":["https://www.linkedin.com/in/bhumishor-subedi-442a04411"]}</script>
@@ -279,6 +282,13 @@ img,svg,video,canvas{max-width:100%}
   .hero,.erp,.cols{min-width:0}
   .hero{grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr)}
 }
+
+/* ---- v3: back to top ---- */
+#totop{position:fixed;right:clamp(16px,3vw,28px);bottom:clamp(16px,3vw,28px);width:50px;height:50px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--acc);cursor:pointer;display:grid;place-items:center;z-index:45;opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease),border-color .2s,background .2s}
+#totop svg{width:22px;height:22px}
+#totop.show{opacity:1;transform:none;pointer-events:auto}
+#totop:hover{border-color:var(--acc);transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){#totop{transition:none}}
 </style>
 </head>
 <body>
@@ -445,6 +455,7 @@ img,svg,video,canvas{max-width:100%}
   <footer><span>© 2026 Bhumishor Subedi</span><a href="#top">Back to top</a></footer>
 </main>
 
+<button id="totop" type="button" aria-label="Back to top" title="Back to top (press T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 <dialog class="lb" id="lb" aria-label="Image preview"><button class="lbx" type="button" aria-label="Close preview">&times;</button><img alt=""></dialog>
 <script>
 (function(){
@@ -525,6 +536,23 @@ img,svg,video,canvas{max-width:100%}
     });
     lb.addEventListener('click',function(e){if(e.target===lb||e.target.className==='lbx')lb.close()});
   }
+
+  /* ---- v3: back to top ---- */
+  var totop=document.getElementById('totop');
+  if(totop){
+    function syncTop(){totop.classList.toggle('show',scrollY>600)}
+    addEventListener('scroll',syncTop,{passive:true});syncTop();
+    totop.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
+  }
+  /* ---- v3: keyboard shortcuts (C = copy email, T = theme) ---- */
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var tag=(e.target&&e.target.tagName)||'';
+    if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
+    var k=e.key.toLowerCase();
+    if(k==='c'&&cp){cp.click();}
+    else if(k==='t'){btn.click();if(totop)totop.classList.toggle('show',scrollY>600);}
+  });
 })();
 </script>
 </body>

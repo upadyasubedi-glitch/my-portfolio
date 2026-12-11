@@ -702,10 +702,31 @@ img{max-width:100%}
   var st=f.querySelector('.cf-status');
   var btn=f.querySelector('button[type="submit"]');
   var EP='https://formsubmit.co/ajax/upadyasubedi@gmail.com';
-  /* where to land after a native (non-JS-enhanced) submit */
-  try{var nx=f.querySelector('input[name="_next"]');if(nx&&!nx.value){nx.value=location.href.split('?')[0]+'?sent='+Date.now();}}catch(_){}
   function setSt(t,c){st.textContent=t;st.classList.remove('ok','err');if(c)st.classList.add(c);}
   function busy(on){btn.disabled=on;btn.textContent=on?'Sending\u2026':'Send message';}
+  /* one POST attempt with a hard timeout — never hangs forever (timeout-race, no reliance on abort quirks) */
+  function post(url,body,timeoutMs){
+    return new Promise(function(resolve,reject){
+      var settled=false;
+      var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+      if(ctrl){setTimeout(function(){if(!settled){try{ctrl.abort();}catch(_){}}},timeoutMs);}
+      var timer=setTimeout(function(){if(!settled){settled=true;reject(new Error('timeout'));}},timeoutMs);
+      fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctrl?ctrl.signal:null})
+        .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
+        .then(function(v){if(!settled){settled=true;clearTimeout(timer);resolve(v);}},
+              function(e){if(!settled){settled=true;clearTimeout(timer);reject(e);}});
+    });
+  }
+  /* try once; if the mail service is slow/down, retry one more time, then give up cleanly */
+  function attempt(payload,triesLeft){
+    return post(EP,payload,8000).then(function(data){
+      if(String(data&&data.success)==='true')return true;
+      throw new Error((data&&data.message)||'send failed');
+    },function(e){
+      if(triesLeft>0){setSt('Still sending\u2026 retrying once.');return attempt(payload,triesLeft-1);}
+      throw e;
+    });
+  }
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var name=(f.querySelector('#cf-name').value||'').trim();
@@ -713,21 +734,10 @@ img{max-width:100%}
     var msg=(f.querySelector('#cf-msg').value||'').trim();
     if(!name||!email||!msg){setSt('Please fill in all fields.','err');return;}
     busy(true); setSt('Sending your message\u2026');
-    var payload=JSON.stringify({name:name,email:email,message:msg,_subject:'Portfolio contact \u2014 '+name+' <'+email+'>',_replyto:email});
-    /* Try AJAX first (instant success feedback). If it stalls >9s, silently hand off to the native POST. */
-    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
-    if(ctrl){setTimeout(function(){try{ctrl.abort();}catch(_){}} , 9000);}
-    fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:payload,signal:ctrl?ctrl.signal:null})
-      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
-      .then(function(data){
-        if(String(data&&data.success)==='true'){setSt('Thanks! Your message is on its way to Bhumishor\u2019s inbox \u2014 I\u2019ll reply by email.','ok');f.reset();busy(false);}
-        else{throw new Error((data&&data.message)||'send failed');}
-      })
-      .catch(function(){
-        /* AJAX slow/unavailable: native POST fallback — browser handles it, no stuck button */
-        setSt('Sending via backup route\u2026');
-        try{f.submit();}catch(_){setSt('Couldn\u2019t send just now. Please reach me directly on any channel below.','err');busy(false);}
-      });
+    attempt({name:name,email:email,message:msg,_subject:'Portfolio contact \u2014 '+name+' <'+email+'>',_replyto:email},1)
+      .then(function(){setSt('Thanks! Your message is on its way to Bhumishor\u2019s inbox \u2014 I\u2019ll reply by email.','ok');f.reset();})
+      .catch(function(){setSt('Couldn\u2019t send just now \u2014 the mail service may be busy. Please try again in a moment, or reach me directly on any channel below.','err');})
+      .then(function(){busy(false);});
   });
 })();
 </script>

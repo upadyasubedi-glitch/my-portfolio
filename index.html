@@ -550,7 +550,7 @@ img{max-width:100%}
 
   <section id="contact">
     <h2 class="reveal">Contact</h2>
-    <p class="sub reveal">Available for HR Assistant, BDM and IT Officer roles. <a href="#" data-cv download="Bhumishor Subedi CV.pdf" style="color:var(--acc);font-weight:600">Download my CV</a></p>
+    <p class="sub reveal">Available for HR Assistant, BDM and IT Officer roles. </p>
     <div class="contact">
       <div class="cbox reveal"><span>Email</span><a href="mailto:upadyasubedi@gmail.com" id="mail">upadyasubedi@gmail.com</a><br><button class="btn" id="copy" type="button">Copy email</button></div>
       <div class="cbox reveal" style="--d:.08s"><span>WhatsApp</span><a href="https://wa.me/9779865283092?text=Hi%20Bhumishor,%20I%20would%20like%20to%20talk%20about%20ERP%20support" target="_blank" rel="noopener noreferrer" aria-label="Chat with Bhumishor Subedi on WhatsApp">+977 9865283092</a></div>
@@ -559,7 +559,7 @@ img{max-width:100%}
       <div class="cbox reveal" style="--d:.24s"><span>Location</span><p>Butwal-18, Dubauli, Rupandehi, Lumbini Province, Nepal</p></div>
     </div>
   
-<div class="contact-form reveal" aria-label="Send a message"><h3>Send a message</h3><p class="cf-note">This form sends straight to my inbox — no email app needed. Or reach me directly on any channel below.</p><form id="cform" method="POST" action="https://formsubmit.co/upadyasubedi@gmail.com" novalidate><input type="hidden" name="_subject" value="New message from your portfolio"><div class="cf-row"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" required placeholder="Your name"></div><div class="cf-row"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" required placeholder="you@example.com"></div><div class="cf-row"><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="4" required placeholder="How can I help?"></textarea></div><button class="btn primary" type="submit">Send message</button><p class="cf-status" role="status" aria-live="polite"></p></form></div>
+<div class="contact-form reveal" aria-label="Send a message"><h3>Send a message</h3><p class="cf-note">This form sends straight to my inbox — no email app needed. Or reach me directly on any channel below.</p><form id="cform" method="POST" action="https://formsubmit.co/upadyasubedi@gmail.com" novalidate><input type="hidden" name="_subject" value="New message from your portfolio"><input type="hidden" name="_next" value=""><div class="cf-row"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" required placeholder="Your name"></div><div class="cf-row"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" required placeholder="you@example.com"></div><div class="cf-row"><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="4" required placeholder="How can I help?"></textarea></div><button class="btn primary" type="submit">Send message</button><p class="cf-status" role="status" aria-live="polite"></p></form></div>
 </section>
   <footer><span>© 2026 Bhumishor Subedi</span><a href="#top">Back to top</a></footer>
 </main>
@@ -702,23 +702,32 @@ img{max-width:100%}
   var st=f.querySelector('.cf-status');
   var btn=f.querySelector('button[type="submit"]');
   var EP='https://formsubmit.co/ajax/upadyasubedi@gmail.com';
+  /* where to land after a native (non-JS-enhanced) submit */
+  try{var nx=f.querySelector('input[name="_next"]');if(nx&&!nx.value){nx.value=location.href.split('?')[0]+'?sent='+Date.now();}}catch(_){}
   function setSt(t,c){st.textContent=t;st.classList.remove('ok','err');if(c)st.classList.add(c);}
+  function busy(on){btn.disabled=on;btn.textContent=on?'Sending\u2026':'Send message';}
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var name=(f.querySelector('#cf-name').value||'').trim();
     var email=(f.querySelector('#cf-email').value||'').trim();
     var msg=(f.querySelector('#cf-msg').value||'').trim();
     if(!name||!email||!msg){setSt('Please fill in all fields.','err');return;}
-    btn.disabled=true;var old=btn.textContent;btn.textContent='Sending\u2026';
-    setSt('Sending your message\u2026');
-    fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:name,email:email,message:msg,_subject:'Portfolio contact \u2014 '+name+' <'+email+'>',_replyto:email})})
-      .then(function(r){return r.json();})
+    busy(true); setSt('Sending your message\u2026');
+    var payload=JSON.stringify({name:name,email:email,message:msg,_subject:'Portfolio contact \u2014 '+name+' <'+email+'>',_replyto:email});
+    /* Try AJAX first (instant success feedback). If it stalls >9s, silently hand off to the native POST. */
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    if(ctrl){setTimeout(function(){try{ctrl.abort();}catch(_){}} , 9000);}
+    fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:payload,signal:ctrl?ctrl.signal:null})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
       .then(function(data){
-        if(String(data&&data.success)==='true'){setSt('Thanks! Your message is on its way to Bhumishor\u2019s inbox \u2014 I\u2019ll reply by email.','ok');f.reset();}
+        if(String(data&&data.success)==='true'){setSt('Thanks! Your message is on its way to Bhumishor\u2019s inbox \u2014 I\u2019ll reply by email.','ok');f.reset();busy(false);}
         else{throw new Error((data&&data.message)||'send failed');}
       })
-      .catch(function(){setSt('Couldn\u2019t send just now. Please try again, or reach me directly on any channel below.','err');})
-      .then(function(){btn.disabled=false;btn.textContent=old;});
+      .catch(function(){
+        /* AJAX slow/unavailable: native POST fallback — browser handles it, no stuck button */
+        setSt('Sending via backup route\u2026');
+        try{f.submit();}catch(_){setSt('Couldn\u2019t send just now. Please reach me directly on any channel below.','err');busy(false);}
+      });
   });
 })();
 </script>

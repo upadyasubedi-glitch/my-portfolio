@@ -701,15 +701,30 @@ img{max-width:100%}
   var f=document.getElementById('cform'); if(!f) return;
   var st=f.querySelector('.cf-status');
   var btn=f.querySelector('button[type="submit"]');
+  var RELAY='https://script.google.com/macros/s/AKfycbxPYGVlADluZssM9__4YK8arQsl_WceAh3M3SJKnM8X5DLodXtLcINDN0ME1b5fXzlR/exec';
   var EP='https://formsubmit.co/ajax/upadyasubedi@gmail.com';
   function setSt(t,c){st.textContent=t;st.classList.remove('ok','err');if(c)st.classList.add(c);}
   function busy(on){btn.disabled=on;btn.textContent=on?'Sending\u2026':'Send message';}
-  /* one POST attempt with a hard timeout — never hangs forever (timeout-race, no reliance on abort quirks) */
+
+  /* Primary: Apps Script relay via form-encoded POST — the only request shape it accepts as a CORS "simple" request (no preflight). */
+  function sendRelay(payload,timeoutMs){
+    return new Promise(function(resolve,reject){
+      var settled=false;
+      var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+      if(ctrl){setTimeout(function(){if(!settled)try{ctrl.abort();}catch(_){}} ,timeoutMs);}
+      var timer=setTimeout(function(){if(!settled){settled=true;reject(new Error('relay timeout'));}},timeoutMs);
+      fetch(RELAY,{method:'POST',mode:'no-cors',body:new URLSearchParams(payload),signal:ctrl?ctrl.signal:null})
+        .then(function(){if(!settled){settled=true;clearTimeout(timer);resolve(true);}},
+              function(e){if(!settled){settled=true;clearTimeout(timer);reject(e);}});
+    });
+  }
+
+  /* Fallback: FormSubmit AJAX (JSON) with one retry and a hard timeout. */
   function post(url,body,timeoutMs){
     return new Promise(function(resolve,reject){
       var settled=false;
       var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
-      if(ctrl){setTimeout(function(){if(!settled){try{ctrl.abort();}catch(_){}}},timeoutMs);}
+      if(ctrl){setTimeout(function(){if(!settled)try{ctrl.abort();}catch(_){}} ,timeoutMs);}
       var timer=setTimeout(function(){if(!settled){settled=true;reject(new Error('timeout'));}},timeoutMs);
       fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctrl?ctrl.signal:null})
         .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
@@ -717,16 +732,16 @@ img{max-width:100%}
               function(e){if(!settled){settled=true;clearTimeout(timer);reject(e);}});
     });
   }
-  /* try once; if the mail service is slow/down, retry one more time, then give up cleanly */
-  function attempt(payload,triesLeft){
+  function attemptFs(payload,triesLeft){
     return post(EP,payload,8000).then(function(data){
       if(String(data&&data.success)==='true')return true;
       throw new Error((data&&data.message)||'send failed');
     },function(e){
-      if(triesLeft>0){setSt('Still sending\u2026 retrying once.');return attempt(payload,triesLeft-1);}
+      if(triesLeft>0)return attemptFs(payload,triesLeft-1);
       throw e;
     });
   }
+
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var name=(f.querySelector('#cf-name').value||'').trim();
@@ -734,7 +749,9 @@ img{max-width:100%}
     var msg=(f.querySelector('#cf-msg').value||'').trim();
     if(!name||!email||!msg){setSt('Please fill in all fields.','err');return;}
     busy(true); setSt('Sending your message\u2026');
-    attempt({name:name,email:email,message:msg,_subject:'Portfolio contact \u2014 '+name+' <'+email+'>',_replyto:email},1)
+    var payload={name:name,email:email,message:msg,_subject:'Portfolio contact \u2014 '+name+' <'+email+'>',_replyto:email};
+    sendRelay(payload,8000)
+      .catch(function(){setSt('Still sending\u2026 backup route.');return attemptFs(payload,1);})
       .then(function(){setSt('Thanks! Your message is on its way to Bhumishor\u2019s inbox \u2014 I\u2019ll reply by email.','ok');f.reset();})
       .catch(function(){setSt('Couldn\u2019t send just now \u2014 the mail service may be busy. Please try again in a moment, or reach me directly on any channel below.','err');})
       .then(function(){busy(false);});
